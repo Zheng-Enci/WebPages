@@ -1,2 +1,5 @@
 # AI 工作目录，不入库
 .trae/
+
+# Trae 生成的 HTML 分享包（临时产物），不入库
+.trae-html-share-packages/

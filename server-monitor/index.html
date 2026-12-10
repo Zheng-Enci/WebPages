@@ -38,6 +38,18 @@
             <!-- 四张指标环卡 -->
             <div class="monitor-metrics" id="metricCards"></div>
 
+            <!-- 区块导航：滚动定位 + 导出 -->
+            <nav class="monitor-nav" id="monitorNav" aria-label="页面区块导航">
+                <a class="monitor-nav-item is-active" href="#metricCards">概览</a>
+                <a class="monitor-nav-item" href="#secStorage">磁盘与网络</a>
+                <a class="monitor-nav-item" href="#secService">服务健康</a>
+                <a class="monitor-nav-item" href="#secHost">主机细节</a>
+                <a class="monitor-nav-item" href="#secHardware">硬件状态</a>
+                <a class="monitor-nav-item" href="#secAlert">告警与事件</a>
+                <a class="monitor-nav-item" href="#secSecurity">安全运维</a>
+                <button type="button" class="btn btn-ghost btn-sm monitor-export" id="exportBtn">⬇ 导出 CSV</button>
+            </nav>
+
             <!-- 时间范围选择 -->
             <div class="monitor-range">
                 <div class="monitor-tabs" id="rangeTabs"></div>
@@ -48,6 +60,10 @@
                     <button type="button" class="btn btn-ghost btn-sm" id="customApply">应用</button>
                 </div>
                 <span class="monitor-range-error" id="rangeError"></span>
+                <label class="monitor-toggle">
+                    <input type="checkbox" id="compareToggle">
+                    <span>对比昨日</span>
+                </label>
                 <span class="monitor-range-hint" id="sourceHint"></span>
             </div>
 
@@ -80,6 +96,148 @@
                         <div class="monitor-empty" id="diskEmpty" hidden>暂无采样数据</div>
                     </div>
                 </div>
+            </div>
+
+            <!-- 磁盘与网络 -->
+            <div class="card monitor-section" id="secStorage">
+                <div class="card-title">
+                    <span>磁盘与网络 <span class="sub">存储压力与链路质量</span></span>
+                    <span class="monitor-section-hint" id="storageHint"></span>
+                </div>
+                <div class="monitor-stat-grid" id="storageStats"></div>
+                <div class="monitor-charts monitor-charts-inline">
+                    <div class="monitor-chart-card">
+                        <div class="monitor-chart-title">磁盘 IOPS 与平均延迟</div>
+                        <div class="monitor-chart-wrap">
+                            <div id="ioChart" class="monitor-chart"></div>
+                        </div>
+                    </div>
+                    <div class="monitor-chart-card">
+                        <div class="monitor-chart-title">网络流量与丢包率</div>
+                        <div class="monitor-chart-wrap">
+                            <div id="netChart" class="monitor-chart"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 服务健康：四大黄金信号 -->
+            <div class="card monitor-section" id="secService">
+                <div class="card-title">
+                    <span>服务健康 <span class="sub">流量 / 延迟 / 错误 / 饱和度</span></span>
+                    <span class="monitor-section-hint" id="serviceHint"></span>
+                </div>
+                <div class="monitor-stat-grid" id="serviceStats"></div>
+                <div class="monitor-charts monitor-charts-inline">
+                    <div class="monitor-chart-card">
+                        <div class="monitor-chart-title">QPS 与错误率</div>
+                        <div class="monitor-chart-wrap">
+                            <div id="qpsChart" class="monitor-chart"></div>
+                        </div>
+                    </div>
+                    <div class="monitor-chart-card">
+                        <div class="monitor-chart-title">响应时间分位（P50 / P95 / P99）</div>
+                        <div class="monitor-chart-wrap">
+                            <div id="latencyChart" class="monitor-chart"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="monitor-sub-title">服务端点健康与证书</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>服务端点</th>
+                                <th>健康检查</th>
+                                <th>响应耗时</th>
+                                <th>证书剩余</th>
+                            </tr>
+                        </thead>
+                        <tbody id="endpointBody"></tbody>
+                    </table>
+                </div>
+                <div class="monitor-sub-title">依赖组件</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>组件</th>
+                                <th>关键指标</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dependencyBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 主机细节 -->
+            <div class="card monitor-section" id="secHost">
+                <div class="card-title">
+                    <span>主机细节 <span class="sub">CPU 各态 / 内存构成 / 文件系统 / 进程资源</span></span>
+                </div>
+                <div class="monitor-stat-grid" id="hostStats"></div>
+                <div class="monitor-split">
+                    <div class="monitor-split-col">
+                        <div class="monitor-sub-title">文件系统</div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>挂载点</th>
+                                        <th>容量使用</th>
+                                        <th>inode 使用</th>
+                                        <th>状态</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="monitor-split-col">
+                        <div class="monitor-sub-title">CPU 时间构成</div>
+                        <div id="cpuBreakdown"></div>
+                        <div class="monitor-sub-title">进程资源</div>
+                        <div class="monitor-stat-grid monitor-stat-grid-compact" id="processStats"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 硬件状态 -->
+            <div class="card monitor-section" id="secHardware">
+                <div class="card-title">
+                    <span>硬件状态 <span class="sub">温度 / 风扇 / 电源 / RAID / GPU</span></span>
+                </div>
+                <div class="monitor-stat-grid" id="hardwareStats"></div>
+                <div class="monitor-device-list" id="deviceList"></div>
+            </div>
+
+            <!-- 告警与事件 -->
+            <div class="card monitor-section" id="secAlert">
+                <div class="card-title">
+                    <span>告警与事件 <span class="sub">活跃告警 + 最近 48 小时运维事件</span></span>
+                    <span class="monitor-section-hint" id="alertHint"></span>
+                </div>
+                <div class="monitor-split">
+                    <div class="monitor-split-col">
+                        <div class="monitor-sub-title">活跃告警</div>
+                        <div class="monitor-alert-list" id="alertList"></div>
+                        <div class="monitor-sub-title">最近恢复</div>
+                        <div class="monitor-alert-list" id="resolvedList"></div>
+                    </div>
+                    <div class="monitor-split-col">
+                        <div class="monitor-sub-title">事件时间线</div>
+                        <ul class="monitor-timeline" id="eventList"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 安全与运维 -->
+            <div class="card monitor-section" id="secSecurity">
+                <div class="card-title">
+                    <span>安全与运维 <span class="sub">登录风险 / 补丁 / 备份 / 证书 / 主机到期</span></span>
+                </div>
+                <div class="monitor-stat-grid" id="securityStats"></div>
             </div>
 
             <!-- 趋势与预测 -->

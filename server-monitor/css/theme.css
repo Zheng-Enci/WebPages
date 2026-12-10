@@ -206,23 +206,38 @@ tbody tr:hover { background: var(--color-surface-subtle); }
   to { opacity: 1; transform: none; }
 }
 
-/* 区块级入场：卡片上浮出现 */
-.card { animation: motion-rise-in var(--motion-enter) var(--motion-ease-out) backwards; }
+/* 区块级入场：默认隐藏，滚动进入视口后由 JS 加上 .is-visible 才浮现 */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, var(--motion-travel), 0);
+  transition: opacity var(--motion-enter) var(--motion-ease-out), transform var(--motion-enter) var(--motion-ease-out), background-color var(--motion-base) var(--motion-ease);
+}
+.reveal.is-visible { opacity: 1; transform: none; }
 
-/* 表格行入场：逐行淡入，最多错峰 12 行 */
-.table-wrap tbody tr { animation: motion-fade-in var(--motion-base) var(--motion-ease-out) backwards; }
-.table-wrap tbody tr:nth-child(1) { animation-delay: 0ms; }
-.table-wrap tbody tr:nth-child(2) { animation-delay: 18ms; }
-.table-wrap tbody tr:nth-child(3) { animation-delay: 36ms; }
-.table-wrap tbody tr:nth-child(4) { animation-delay: 54ms; }
-.table-wrap tbody tr:nth-child(5) { animation-delay: 72ms; }
-.table-wrap tbody tr:nth-child(6) { animation-delay: 90ms; }
-.table-wrap tbody tr:nth-child(7) { animation-delay: 108ms; }
-.table-wrap tbody tr:nth-child(8) { animation-delay: 126ms; }
-.table-wrap tbody tr:nth-child(9) { animation-delay: 144ms; }
-.table-wrap tbody tr:nth-child(10) { animation-delay: 162ms; }
-.table-wrap tbody tr:nth-child(11) { animation-delay: 180ms; }
-.table-wrap tbody tr:nth-child(n+12) { animation-delay: 198ms; }
+/* 表格行入场：随所属卡片可见后逐行淡入，最多错峰 12 行 */
+.table-wrap tbody tr {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  transition: opacity var(--motion-base) var(--motion-ease-out), transform var(--motion-base) var(--motion-ease-out);
+}
+.reveal.is-visible .table-wrap tbody tr { opacity: 1; transform: none; }
+.table-wrap tbody tr:nth-child(1) { transition-delay: 0ms; }
+.table-wrap tbody tr:nth-child(2) { transition-delay: 18ms; }
+.table-wrap tbody tr:nth-child(3) { transition-delay: 36ms; }
+.table-wrap tbody tr:nth-child(4) { transition-delay: 54ms; }
+.table-wrap tbody tr:nth-child(5) { transition-delay: 72ms; }
+.table-wrap tbody tr:nth-child(6) { transition-delay: 90ms; }
+.table-wrap tbody tr:nth-child(7) { transition-delay: 108ms; }
+.table-wrap tbody tr:nth-child(8) { transition-delay: 126ms; }
+.table-wrap tbody tr:nth-child(9) { transition-delay: 144ms; }
+.table-wrap tbody tr:nth-child(10) { transition-delay: 162ms; }
+.table-wrap tbody tr:nth-child(11) { transition-delay: 180ms; }
+.table-wrap tbody tr:nth-child(n+12) { transition-delay: 198ms; }
+
+/* 打印时强制显示所有滚动入场内容，避免打印出空白 */
+@media print {
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
 
 /* 降级：系统开启「减少动态效果」时，一切动效瞬时完成 */
 @media (prefers-reduced-motion: reduce) {
