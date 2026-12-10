@@ -47,9 +47,9 @@
     /** 单条曲线最多绘制点数：图表只有几百像素宽，再多点也画不出细节，只会拖慢入场动画 */
     const MAX_CHART_POINTS = 600;
 
-    /** 入场动效配置：系统开启「减少动态效果」时全部瞬时完成 */
+    /** 入场动效配置：始终播放完整动画（按要求忽略系统的「减少动态效果」设置） */
     const MOTION = {
-        enabled: !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches),
+        enabled: true,
         /** 环形弧与数字的第一帧延迟，让卡片先浮上来再跑数 */
         enterDelay: 220,
         /** 四张卡之间的错峰 */

@@ -37,3 +37,4 @@
 - 新增模块的图表沿用 `MAX_CHART_POINTS`（600 点）抽稀与 12 点移动平均，改数据源时无需再处理
 - 滚动入场阈值在 `js/server-monitor.js` 的 `revealObserver`（露出 20% 触发），锚点跳转有滚动兜底
 - 「对比昨日」按 10 分钟采样折算一天 144 个点做偏移，采样粒度变了要同步改 `POINTS_PER_DAY`
+- 动效策略：始终播放完整入场动画，不跟随系统的「减少动态效果」设置；如需恢复无障碍降级，在 `css/theme.css` 加回 `prefers-reduced-motion` 媒体查询，并把 `js/server-monitor.js` 里 `MOTION.enabled` 改回 `matchMedia` 判断
