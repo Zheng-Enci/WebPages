@@ -1,0 +1,173 @@
+/* 服务器监控页面样式（移植自 GEO 项目 CRM 前端 pages/monitor/page.css，选择器统一 .page-monitor 前缀） */
+
+/* ---------- 页面外壳（原页面在系统外壳内，独立页补一层容器） ---------- */
+.monitor-shell { max-width: 1440px; margin: 0 auto; padding: 20px; }
+.monitor-page-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-4); }
+.monitor-page-title { display: flex; flex-direction: column; gap: 2px; }
+.monitor-page-title h1 { font-size: var(--font-size-xl); font-weight: var(--font-weight-strong); letter-spacing: -.01em; }
+.monitor-page-title p { font-size: var(--font-size-xs); color: var(--color-text-faint); }
+.monitor-page-actions { display: flex; align-items: center; gap: var(--space-2); }
+
+@media (max-width: 720px) {
+  .monitor-shell { padding: 12px; }
+}
+
+/* ---------- 顶部信息条 ---------- */
+.page-monitor .monitor-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
+.page-monitor .monitor-meta { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.page-monitor .monitor-meta span { background: var(--color-surface-subtle); border-radius: var(--radius-pill); padding: 5px var(--space-3); }
+
+/* ---------- 阈值图例：颜色必须带文字说明，不能只靠颜色传达状态 ---------- */
+.page-monitor .monitor-legend { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-3); font-size: var(--font-size-xs); color: var(--color-text-faint); }
+.page-monitor .monitor-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.page-monitor .monitor-legend-item i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.page-monitor .monitor-legend-item.is-success { color: var(--color-success); }
+.page-monitor .monitor-legend-item.is-warning { color: var(--color-warning); }
+.page-monitor .monitor-legend-item.is-danger { color: var(--color-danger); }
+.page-monitor .monitor-legend-hint { margin-left: auto; color: var(--color-text-faint); }
+
+/* ---------- 指标卡：环形仪表 + 明细 ---------- */
+.page-monitor .monitor-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+
+.page-monitor .monitor-metric {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  animation: motion-rise-in var(--motion-enter) var(--motion-ease-out) backwards;
+}
+
+/* 状态色只在卡片内部派生，不改全局 token；四张卡按 DOM 顺序错峰入场。 */
+.page-monitor .monitor-metric:nth-child(1) { animation-delay: 0ms; }
+.page-monitor .monitor-metric:nth-child(2) { animation-delay: calc(var(--motion-stagger) * 1); }
+.page-monitor .monitor-metric:nth-child(3) { animation-delay: calc(var(--motion-stagger) * 2); }
+.page-monitor .monitor-metric:nth-child(4) { animation-delay: calc(var(--motion-stagger) * 3); }
+
+.page-monitor .monitor-metric.is-success { --ring-color: var(--color-success); --ring-soft: var(--color-success-soft); --ring-strong: var(--color-success-strong); }
+.page-monitor .monitor-metric.is-warning { --ring-color: var(--color-warning); --ring-soft: var(--color-warning-soft); --ring-strong: var(--color-warning-strong); }
+.page-monitor .monitor-metric.is-danger { --ring-color: var(--color-danger); --ring-soft: var(--color-danger-soft); --ring-strong: var(--color-danger-strong); }
+.page-monitor .monitor-metric.is-unknown { --ring-color: var(--color-border-strong); --ring-soft: var(--color-surface-subtle); --ring-strong: var(--color-text-muted); }
+
+.page-monitor .monitor-ring { position: relative; flex: 0 0 auto; width: 92px; height: 92px; }
+.page-monitor .monitor-ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.page-monitor .monitor-ring-track,
+.page-monitor .monitor-ring-value { fill: none; stroke-width: 9; stroke-linecap: round; }
+.page-monitor .monitor-ring-track { stroke: var(--color-border-subtle); }
+.page-monitor .monitor-ring-value {
+  stroke: var(--ring-color);
+  /* 只改描边偏移量（纯重绘，不触发布局）；时长取数据级动效预算 */
+  transition: stroke-dashoffset var(--motion-emphasis) var(--motion-ease-out), stroke var(--motion-base) var(--motion-ease);
+}
+
+.page-monitor .monitor-ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.page-monitor .monitor-ring-center strong {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-strong);
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  color: var(--ring-strong);
+  font-variant-numeric: tabular-nums;
+}
+.page-monitor .monitor-ring-center span { font-size: 10px; letter-spacing: .1em; color: var(--color-text-faint); }
+
+.page-monitor .monitor-metric-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.page-monitor .monitor-metric-head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.page-monitor .monitor-metric-title { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.page-monitor .monitor-state {
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--ring-soft);
+  color: var(--ring-strong);
+  font-size: 10px;
+  font-weight: var(--font-weight-strong);
+  letter-spacing: .04em;
+}
+.page-monitor .monitor-metric-main,
+.page-monitor .monitor-metric-sub { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-monitor .monitor-metric-main { font-size: var(--font-size-base); font-weight: var(--font-weight-medium); color: var(--color-text); }
+.page-monitor .monitor-metric-sub { font-size: var(--font-size-xs); color: var(--color-text-faint); }
+
+/* ---------- 时间范围选择：预设 + 自定义起止 ---------- */
+.page-monitor .monitor-range { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-4); }
+.page-monitor .monitor-range-custom { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.page-monitor .monitor-range-custom input {
+  padding: 5px var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  transition: border-color var(--motion-fast) var(--motion-ease);
+}
+.page-monitor .monitor-range-custom input:focus { outline: none; border-color: var(--color-brand); }
+.page-monitor .monitor-range-sep { color: var(--color-text-faint); }
+.page-monitor .monitor-range-error { font-size: var(--font-size-xs); color: var(--color-danger); }
+.page-monitor .monitor-range-hint { margin-left: auto; font-size: var(--font-size-xs); color: var(--color-text-faint); }
+
+/* ---------- 趋势图 ---------- */
+/* 时间序列图独占一行：并排会把时间轴压扁，刻度与均值/趋势标注互相挤在一起。 */
+.page-monitor .monitor-charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-top: var(--space-4); }
+.page-monitor .monitor-charts > .card { margin-top: 0; min-width: 0; }
+.page-monitor .monitor-chart-wrap { position: relative; }
+.page-monitor .monitor-chart { width: 100%; height: 300px; }
+.page-monitor .monitor-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--color-text-faint); font-size: var(--font-size-base); }
+/* hidden 属性需要显式压过上面的 display:flex，否则空态文字会一直悬在图上 */
+.page-monitor .monitor-empty[hidden] { display: none; }
+
+/* ---------- 趋势与预测 ---------- */
+.page-monitor .monitor-insight { margin-top: var(--space-4); }
+.page-monitor .monitor-insight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
+.page-monitor .monitor-insight-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-lg);
+}
+.page-monitor .monitor-insight-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.page-monitor .monitor-insight-title { font-size: var(--font-size-sm); font-weight: var(--font-weight-strong); color: var(--color-text); }
+.page-monitor .monitor-insight-slope { font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; color: var(--color-text-muted); }
+.page-monitor .monitor-insight-slope.is-up { color: var(--color-warning-strong); }
+.page-monitor .monitor-insight-line { margin: 0; font-size: var(--font-size-xs); color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Top 进程 ---------- */
+.page-monitor .monitor-process { margin-top: var(--space-4); }
+.page-monitor .monitor-tabs { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px; background: var(--color-surface-subtle); border-radius: var(--radius-md); }
+.page-monitor .monitor-tab {
+  padding: 5px var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
+}
+.page-monitor .monitor-tab:hover { color: var(--color-text); }
+.page-monitor .monitor-tab.active { background: var(--color-surface); color: var(--color-brand); font-weight: var(--font-weight-strong); box-shadow: var(--shadow-card); }
+.page-monitor .monitor-process-name { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-weight-strong); }
+.page-monitor .monitor-num { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1280px) {
+  .page-monitor .monitor-metric { gap: var(--space-3); padding: var(--space-4); }
+  .page-monitor .monitor-ring { width: 84px; height: 84px; }
+}
+
+@media (max-width: 1100px) {
+  .page-monitor .monitor-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .page-monitor .monitor-insight-grid { grid-template-columns: 1fr; }
+  .page-monitor .monitor-legend-hint { margin-left: 0; }
+}
+
+@media (max-width: 720px) {
+  .page-monitor .monitor-metrics { grid-template-columns: 1fr; gap: var(--space-3); }
+  .page-monitor .monitor-chart { height: 240px; }
+  .page-monitor .monitor-process-name { max-width: 140px; }
+}

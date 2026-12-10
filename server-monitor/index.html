@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服务器监控 · Server Monitor</title>
+    <link rel="stylesheet" href="./css/theme.css">
+    <link rel="stylesheet" href="./css/server-monitor.css">
+</head>
+<body>
+    <div class="monitor-shell">
+        <!-- 页面标题栏 -->
+        <div class="monitor-page-head">
+            <div class="monitor-page-title">
+                <h1>服务器监控</h1>
+                <p>实时指标 · 趋势分析 · 进程排行（演示数据，每 10 秒刷新）</p>
+            </div>
+            <div class="monitor-page-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="themeBtn">🌙 深色</button>
+            </div>
+        </div>
+
+        <div class="page-monitor">
+            <!-- 顶部信息条 -->
+            <div class="monitor-header">
+                <div class="monitor-meta" id="monitorMeta"></div>
+                <button type="button" class="btn btn-ghost btn-sm" id="refreshBtn">⟳ 刷新</button>
+            </div>
+
+            <!-- 阈值图例 -->
+            <div class="monitor-legend">
+                <span class="monitor-legend-item is-success"><i></i>正常 &lt; 60%</span>
+                <span class="monitor-legend-item is-warning"><i></i>注意 60% ~ 80%</span>
+                <span class="monitor-legend-item is-danger"><i></i>告警 ≥ 80%</span>
+                <span class="monitor-legend-hint">系统负载按「每核满载 = 100%」折算</span>
+            </div>
+
+            <!-- 四张指标环卡 -->
+            <div class="monitor-metrics" id="metricCards"></div>
+
+            <!-- 时间范围选择 -->
+            <div class="monitor-range">
+                <div class="monitor-tabs" id="rangeTabs"></div>
+                <div class="monitor-range-custom" id="customRange" hidden>
+                    <input type="datetime-local" id="customFrom" aria-label="开始时间">
+                    <span class="monitor-range-sep">~</span>
+                    <input type="datetime-local" id="customTo" aria-label="结束时间">
+                    <button type="button" class="btn btn-ghost btn-sm" id="customApply">应用</button>
+                </div>
+                <span class="monitor-range-error" id="rangeError"></span>
+                <span class="monitor-range-hint" id="sourceHint"></span>
+            </div>
+
+            <!-- 三张趋势图 -->
+            <div class="monitor-charts">
+                <div class="card">
+                    <div class="card-title">
+                        <span>CPU 使用率趋势<span id="cpuRangeLabel"></span></span>
+                    </div>
+                    <div class="monitor-chart-wrap">
+                        <div id="cpuChart" class="monitor-chart"></div>
+                        <div class="monitor-empty" id="cpuEmpty" hidden>暂无采样数据</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">
+                        <span>内存使用率趋势<span id="memRangeLabel"></span></span>
+                    </div>
+                    <div class="monitor-chart-wrap">
+                        <div id="memChart" class="monitor-chart"></div>
+                        <div class="monitor-empty" id="memEmpty" hidden>暂无采样数据</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">
+                        <span>磁盘使用率趋势<span id="diskRangeLabel"></span></span>
+                    </div>
+                    <div class="monitor-chart-wrap">
+                        <div id="diskChart" class="monitor-chart"></div>
+                        <div class="monitor-empty" id="diskEmpty" hidden>暂无采样数据</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 趋势与预测 -->
+            <div class="card monitor-insight">
+                <div class="card-title">
+                    <span>趋势与预测 <span class="sub">按所选区间线性回归</span></span>
+                </div>
+                <div class="monitor-insight-grid" id="insightGrid"></div>
+            </div>
+
+            <!-- Top 进程 -->
+            <div class="card monitor-process">
+                <div class="card-title">
+                    <span>Top 进程 <span class="sub">按资源占用排序</span></span>
+                    <div class="monitor-tabs" id="processTabs">
+                        <button type="button" class="monitor-tab" data-sort="cpu">按 CPU</button>
+                        <button type="button" class="monitor-tab" data-sort="mem">按内存</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>进程名</th>
+                                <th>PID</th>
+                                <th>CPU%</th>
+                                <th>内存（MB）</th>
+                            </tr>
+                        </thead>
+                        <tbody id="processBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./vendor/echarts.min.js"></script>
+    <script src="./js/mock-data.js"></script>
+    <script src="./js/server-monitor.js"></script>
+</body>
+</html>
