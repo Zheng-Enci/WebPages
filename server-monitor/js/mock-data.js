@@ -172,8 +172,8 @@ const MockServer = (function () {
 
         // ---- 磁盘 I/O ----
         const diskUtil = round1(clamp(disk * 0.95 + Math.random() * 8, 5, 99));
-        const readIops = Math.round(clamp(180 + cpu * 5 + Math.random() * 160, 40, 3200));
-        const writeIops = Math.round(clamp(90 + memory * 2.3 + Math.random() * 130, 30, 1900));
+        const readIops = round1(clamp(180 + cpu * 5 + Math.random() * 160, 40, 3200));
+        const writeIops = round1(clamp(90 + memory * 2.3 + Math.random() * 130, 30, 1900));
         const awaitMs = round1(clamp(0.7 + Math.pow(diskUtil / 100, 3) * 16 + Math.random() * 1.5, 0.3, 45));
 
         // ---- 多挂载点：/data 长期偏高，用来演示容量告警 ----
@@ -214,6 +214,13 @@ const MockServer = (function () {
 
         if (Math.random() < 0.01) oomTotal += 1;
 
+        // ---- GPU：型号与用量在顶部指标卡和硬件区块共用，避免同页出现两份矛盾数据 ----
+        const gpuName = 'NVIDIA GeForce RTX 4060 Ti';
+        const gpuUtil = round1(clamp(18 + Math.random() * 40, 5, 96));
+        const gpuMemUsedMb = Math.round(480 + Math.random() * 240);
+        const gpuMemTotalMb = 8188;
+        const gpuTempC = round1(clamp(34 + gpuUtil * 0.18 + Math.random() * 4, 32, 78));
+
         // ---- 硬件 ----
         const hardware = {
             cpuTempC: cpuTempC,
@@ -230,10 +237,11 @@ const MockServer = (function () {
             raid: { level: 'RAID 10', status: 'normal', degradedDisks: 0 },
             eccErrors: 0,
             gpu: {
-                usage: round1(clamp(18 + Math.random() * 40, 5, 96)),
-                memUsed: Math.round(3.2 + Math.random() * 4),
-                memTotal: 24,
-                tempC: round1(clamp(38 + Math.random() * 16, 32, 78)),
+                name: gpuName,
+                usage: gpuUtil,
+                memUsed: round1(gpuMemUsedMb / 1024),
+                memTotal: round1(gpuMemTotalMb / 1024),
+                tempC: gpuTempC,
                 powerW: Math.round(65 + Math.random() * 70)
             }
         };
@@ -325,7 +333,14 @@ const MockServer = (function () {
                 writeMb: round1(writeIops * 0.058),
                 awaitMs: awaitMs,
                 util: diskUtil,
-                queueDepth: Math.round(clamp(diskUtil / 4 + Math.random() * 3, 0, 32))
+                queueDepth: round1(clamp(diskUtil / 4 + Math.random() * 3, 0, 32))
+            },
+            gpu: {
+                name: gpuName,
+                util: gpuUtil,
+                memUsedMb: gpuMemUsedMb,
+                memTotalMb: gpuMemTotalMb,
+                tempC: gpuTempC
             },
             filesystems: filesystems,
             load: [

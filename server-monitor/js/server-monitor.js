@@ -52,7 +52,7 @@
         enabled: true,
         /** 环形弧与数字的第一帧延迟，让卡片先浮上来再跑数 */
         enterDelay: 220,
-        /** 四张卡之间的错峰 */
+        /** 六张卡之间的错峰 */
         stagger: 90,
         /** 首次入场时长：数字滚动与折线绘制共用 */
         enterDuration: 1200,
@@ -385,7 +385,7 @@
     }
 
     /**
-     * 计算四张指标卡的数据
+     * 计算六张指标卡的数据
      *
      * @param {Object} summary 实时指标
      * @returns {Array} 卡片数据数组
@@ -397,6 +397,8 @@
         const load = Array.isArray(summary.load) ? summary.load : null;
         const load1 = load ? load[0] : null;
         const coreCount = summary.cpu && summary.cpu.perCore ? summary.cpu.perCore.length : 0;
+        const gpu = summary.gpu || null;
+        const diskIO = summary.diskIO || null;
 
         const memText = summary.memory
             ? fmtBytes(summary.memory.used) + ' / ' + fmtBytes(summary.memory.total)
@@ -445,6 +447,28 @@
                 percent: loadPercent,
                 line1: load ? '1 分钟 ' + Number(load[0]).toFixed(2) : '负载信息不可用',
                 line2: load ? '5 分钟 ' + Number(load[1]).toFixed(2) + ' · 15 分钟 ' + Number(load[2]).toFixed(2) : '非 Linux 平台不支持'
+            },
+            {
+                key: 'gpu',
+                title: 'GPU 使用率',
+                short: 'GPU',
+                percent: gpu ? gpu.util : null,
+                line1: gpu ? gpu.name : 'GPU 信息不可用',
+                line2: gpu
+                    ? '显存 ' + Math.round(gpu.memUsedMb) + ' / ' + Math.round(gpu.memTotalMb) + ' MB · ' + Number(gpu.tempC).toFixed(0) + ' °C'
+                    : '显存与温度不可用'
+            },
+            {
+                key: 'diskio',
+                title: '磁盘 IO 利用率',
+                short: 'IO',
+                percent: diskIO ? diskIO.util : null,
+                line1: diskIO
+                    ? '读 ' + Number(diskIO.readIops).toFixed(1) + ' IOPS · 写 ' + Number(diskIO.writeIops).toFixed(1) + ' IOPS'
+                    : 'IOPS 信息不可用',
+                line2: diskIO
+                    ? '延迟 ' + Number(diskIO.awaitMs).toFixed(2) + ' ms · 队列 ' + Number(diskIO.queueDepth).toFixed(1)
+                    : '延迟与队列不可用'
             }
         ];
 
@@ -625,7 +649,7 @@
     }
 
     /**
-     * 渲染四张指标环卡（首次创建节点并注册滚动入场，之后只更新内容）
+     * 渲染六张指标环卡（首次创建节点并注册滚动入场，之后只更新内容）
      *
      * @param {Array} cards 卡片数据
      */
@@ -666,7 +690,9 @@
             node.classList.remove('is-success', 'is-warning', 'is-danger', 'is-unknown');
             node.classList.add('is-' + card.state);
             // 点击卡片下钻到对应明细区块
-            node.dataset.drill = card.key === 'disk' ? 'secStorage' : 'secHost';
+            node.dataset.drill = card.key === 'disk' || card.key === 'diskio'
+                ? 'secStorage'
+                : card.key === 'gpu' ? 'secHardware' : 'secHost';
             node.title = '点击查看明细';
             node.querySelector('.monitor-ring-svg').setAttribute('aria-label', card.title + ' ' + card.percentText + '，' + card.stateLabel);
 
